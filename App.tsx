@@ -1,12 +1,12 @@
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Chat } from '@google/genai';
 import { Message, Conversation, FileMessage } from './types';
-import { createChat, generateTitle } from './services/geminiService';
+import { streamChat, generateTitle } from './services/geminiService';
 import { fileStorage } from './services/fileStorage';
+import { onAuthStateChange, redirectToAuth } from './utils/auth';
 import ChatPanel from './components/ChatPanel';
 import SidePanel from './components/SidePanel';
 import PanelToggleButton from './components/PanelToggleButton';
+import InstallAppBanner from './components/InstallAppBanner';
 import EarthIcon from './components/icons/EarthIcon';
 
 const DEFAULT_INSTRUCTION = "You are a helpful and friendly AI assistant named EARTH. Provide clear and concise answers.";
@@ -17,7 +17,6 @@ const App: React.FC = () => {
   const [systemInstruction, setSystemInstruction] = useState<string>('');
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const [chat, setChat] = useState<Chat | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
@@ -46,6 +45,13 @@ const App: React.FC = () => {
       console.error("Failed to save theme preference:", e);
     }
   }, [theme]);
+
+  useEffect(() => {
+    const { data: { subscription } } = onAuthStateChange(session => {
+      if (!session) redirectToAuth();
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleToggleTheme = useCallback(() => {
     setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
@@ -96,21 +102,6 @@ const App: React.FC = () => {
       }
     }
   }, [conversations, activeChatId, isInitialized]);
-  
-  // Create and configure the chat instance
-  useEffect(() => {
-    if (isInitialized && systemInstruction && activeChatId) {
-      try {
-        const activeConversation = conversations.find(c => c.id === activeChatId);
-        const history = activeConversation ? activeConversation.messages : [];
-        const newChat = createChat(systemInstruction, history);
-        setChat(newChat);
-      } catch (error) {
-        console.error("Failed to initialize Gemini chat:", error);
-        alert("Failed to initialize AI. Please check your API Key and refresh.");
-      }
-    }
-  }, [systemInstruction, activeChatId, isInitialized, conversations]);
 
   const handleNewChat = useCallback(() => {
     const newId = Date.now().toString();
@@ -183,7 +174,7 @@ const App: React.FC = () => {
   };
 
   const handleSendMessage = async (message: string, files?: FileMessage[]) => {
-    if (!chat || isLoading || !activeChatId) return;
+    if (isLoading || !activeChatId || !systemInstruction) return;
   
     const userMessage: Message = { 
       role: 'user', 
@@ -191,7 +182,16 @@ const App: React.FC = () => {
       files: files || []
     };
     
-    // Save files to storage if provided
+    const activeConv = conversations.find(c => c.id === activeChatId);
+    const historyBeforeSend = activeConv?.messages || [];
+    const isNewChat = historyBeforeSend.length === 0;
+
+    // Optimistically update UI with user message
+    updateConversationState(prev => 
+      prev.map(c => c.id === activeChatId ? { ...c, messages: [...c.messages, userMessage] } : c)
+    );
+    setIsLoading(true);
+
     if (files && files.length > 0) {
       try {
         await Promise.all(
@@ -200,19 +200,8 @@ const App: React.FC = () => {
         setAttachedFiles(prev => [...prev, ...files]);
       } catch (error) {
         console.error('Error saving files:', error);
-        // Continue with the message even if file saving fails
       }
     }
-    
-    // Check if we need to generate a title
-    const activeConv = conversations.find(c => c.id === activeChatId);
-    const isNewChat = activeConv?.messages.length === 0;
-
-    // Optimistically update UI with user message
-    updateConversationState(prev => 
-      prev.map(c => c.id === activeChatId ? { ...c, messages: [...c.messages, userMessage] } : c)
-    );
-    setIsLoading(true);
 
     if (isNewChat) {
       generateTitle(message, files).then(title => {
@@ -237,20 +226,19 @@ const App: React.FC = () => {
         });
       }
 
-      const stream = await chat.sendMessageStream({ message: fullMessage });
+      const stream = streamChat({
+        systemInstruction,
+        history: historyBeforeSend,
+        message: fullMessage,
+      });
 
-      let modelResponse = '';
       let fullResponse = '';
-      // Add a placeholder for the model's response
       updateConversationState(prev => 
         prev.map(c => c.id === activeChatId ? { ...c, messages: [...c.messages, { role: 'model', content: '' }] } : c)
       );
 
       for await (const chunk of stream) {
-        modelResponse = chunk.text ?? '';
-        fullResponse += modelResponse;
-
-        // Stream the response into the last message
+        fullResponse += chunk;
         updateConversationState(prev =>
           prev.map(c => {
             if (c.id === activeChatId) {
@@ -264,7 +252,8 @@ const App: React.FC = () => {
       }
     } catch (error) {
       console.error("Error sending message to Gemini:", error);
-      const errorMessage: Message = { role: 'model', content: 'An error occurred. The AI brain might be overloaded. Please try again.' };
+      const errorText = error instanceof Error ? error.message : 'An error occurred. The AI brain might be overloaded. Please try again.';
+      const errorMessage: Message = { role: 'model', content: errorText };
       updateConversationState(prev =>
         prev.map(c => c.id === activeChatId ? { ...c, messages: [...c.messages, errorMessage] } : c)
       );
@@ -332,6 +321,7 @@ const App: React.FC = () => {
           onToggleTheme={handleToggleTheme}
         />
       </div>
+      <InstallAppBanner />
     </div>
   );
 };

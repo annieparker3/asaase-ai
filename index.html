@@ -1,30 +1,755 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EARTH: AI Brain Studio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
-    "react": "https://esm.sh/react@^19.1.0",
-    "react/": "https://esm.sh/react@^19.1.0/",
-    "@google/genai": "https://esm.sh/@google/genai@^1.8.0",
-    "react-markdown": "https://esm.sh/react-markdown@^9.0.1"
-  }
-}
-</script>
-<script>
-    tailwind.config = {
-      darkMode: 'class',
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050A1A" />
+  <meta name="description" content="Earth AI — your customizable AI brain with instant, context-aware answers." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Earth AI" />
+  <title>Earth AI — AI That Thinks Globally</title>
+  <link rel="icon" type="image/png" href="/earth-ai-logo.png" />
+  <link rel="apple-touch-icon" href="/earth-ai-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050A1A;
+      --grad-start: #4B6CF7;
+      --grad-mid: #9B5CF6;
+      --grad-end: #E056A0;
+      --accent: #7AEFFF;
+      --text: #FFFFFF;
+      --text-secondary: #8BA3C7;
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --radius: 16px;
+      --radius-lg: 24px;
+      --gradient: linear-gradient(135deg, var(--grad-start), var(--grad-mid), var(--grad-end));
     }
-  </script>
-<link rel="stylesheet" href="/index.css">
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem 4rem;
+      overflow: hidden;
+    }
+
+    #particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 2rem;
+    }
+
+    .logo-glow {
+      position: absolute;
+      inset: -30%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(75, 108, 247, 0.35) 0%, rgba(155, 92, 246, 0.2) 40%, transparent 70%);
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+
+    .logo-wrap img {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      object-fit: cover;
+      animation: logo-float 4s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.25rem, 6vw, 3.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fade-up 0.7s ease forwards;
+      animation-delay: 0.15s;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fade-up 0.7s ease forwards;
+      animation-delay: 0.3s;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fade-up 0.7s ease forwards;
+      animation-delay: 0.45s;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.875rem 2rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--gradient);
+      background-size: 200% 200%;
+      color: var(--text);
+      box-shadow: 0 4px 24px rgba(75, 108, 247, 0.35);
+    }
+
+    .btn-primary:hover {
+      background-position: 100% 0;
+      box-shadow: 0 6px 32px rgba(155, 92, 246, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(122, 239, 255, 0.4);
+      box-shadow: 0 0 20px rgba(122, 239, 255, 0.1);
+    }
+
+    .btn-install {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px);
+      gap: 0.5rem;
+    }
+
+    .btn-install:hover {
+      border-color: rgba(122, 239, 255, 0.45);
+      box-shadow: 0 0 24px rgba(122, 239, 255, 0.12);
+    }
+
+    .btn-install svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── MARQUEE ── */
+    .marquee {
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.02);
+      overflow: hidden;
+      padding: 0.875rem 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+
+    .marquee-track span {
+      white-space: nowrap;
+      padding: 0 2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .marquee-track span em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    /* ── FEATURES ── */
+    .section {
+      padding: 5rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 3rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.75rem;
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .feature-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-card:nth-child(2).visible { transition-delay: 0.12s; }
+    .feature-card:nth-child(3).visible { transition-delay: 0.24s; }
+
+    .feature-card:hover {
+      border-color: rgba(122, 239, 255, 0.25);
+      box-shadow: inset 0 0 30px rgba(75, 108, 247, 0.08), 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-icon svg { width: 100%; height: 100%; }
+
+    .icon-ring {
+      stroke: var(--accent);
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: draw-ring 2s ease forwards;
+    }
+
+    .feature-card.visible .icon-ring { animation: draw-ring 2s ease forwards; }
+
+    .icon-pulse {
+      fill: none;
+      stroke: url(#iconGrad);
+      stroke-width: 1.5;
+      animation: icon-pulse 2.5s ease-in-out infinite;
+    }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* ── STATS ── */
+    .stats {
+      padding: 4rem 1.5rem;
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stat-number {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ── CTA FOOTER ── */
+    .cta-band {
+      padding: 5rem 1.5rem 3rem;
+      text-align: center;
+    }
+
+    .cta-band h2 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+    }
+
+    .waitlist-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 460px;
+      margin: 0 auto 4rem;
+    }
+
+    @media (min-width: 768px) {
+      .waitlist-form { flex-direction: row; }
+    }
+
+    .waitlist-form input {
+      flex: 1;
+      padding: 0.875rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .waitlist-form input::placeholder { color: var(--text-secondary); }
+    .waitlist-form input:focus { border-color: rgba(122, 239, 255, 0.5); }
+
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+      background: var(--gradient);
+      background-size: 200% 200%;
+      color: var(--text);
+      padding: 0.875rem 1.75rem;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-position 0.4s ease;
+    }
+
+    .btn-shimmer:hover { background-position: 100% 0; }
+
+    .site-footer {
+      padding-top: 2rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .footer-logo {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .site-footer p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .form-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      min-height: 1.25rem;
+      margin-top: -2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-msg.success { color: var(--accent); }
+    .form-msg.error { color: #f87171; }
+
+    .btn-shimmer:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fade-up {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes logo-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes draw-ring {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes icon-pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+      .feature-card { opacity: 1; transform: none; }
+      .hero h1, .hero-sub, .hero-ctas { opacity: 1; transform: none; }
+    }
+  </style>
 </head>
-  <body class="">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+<body>
+
+  <!-- 1. HERO -->
+  <section class="hero" id="hero">
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <div class="logo-wrap">
+        <div class="logo-glow"></div>
+        <img src="/earth-ai-logo.png" alt="Earth AI logo" width="160" height="160" />
+      </div>
+      <h1>AI That Thinks Globally.</h1>
+      <p class="hero-sub">Earth AI connects intelligence across borders — delivering instant, context-aware answers powered by a brain you define.</p>
+      <div class="hero-ctas">
+        <a href="/auth.html" class="btn btn-primary">Get Started</a>
+        <button type="button" class="btn btn-install hidden" id="hero-install-btn" aria-label="Install Earth AI app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3v12m0 0l4-4m-4 4L8 11"/>
+            <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+          Install App
+        </button>
+        <a href="#features" class="btn btn-ghost">Watch Demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span><em>10M+ Users</em> &nbsp;·&nbsp; 150 Countries &nbsp;·&nbsp; 99.9% Uptime &nbsp;·&nbsp; Enterprise Ready &nbsp;·&nbsp; SOC 2 Certified &nbsp;·&nbsp;</span>
+      <span><em>10M+ Users</em> &nbsp;·&nbsp; 150 Countries &nbsp;·&nbsp; 99.9% Uptime &nbsp;·&nbsp; Enterprise Ready &nbsp;·&nbsp; SOC 2 Certified &nbsp;·&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- 3. FEATURES -->
+  <section class="section" id="features">
+    <p class="section-label">Capabilities</p>
+    <h2 class="section-title">Built for how you think</h2>
+    <div class="features-grid">
+
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <defs>
+              <linearGradient id="iconGrad" x1="0" y1="0" x2="48" y2="48">
+                <stop stop-color="#4B6CF7"/><stop offset="0.5" stop-color="#9B5CF6"/><stop offset="1" stop-color="#E056A0"/>
+              </linearGradient>
+            </defs>
+            <circle class="icon-ring" cx="24" cy="24" r="20" fill="none" stroke="url(#iconGrad)" stroke-width="2"/>
+            <path class="icon-pulse" d="M16 24h16M24 16v16"/>
+          </svg>
+        </div>
+        <h3>Instant Answers</h3>
+        <p>Responses stream in real time — no waiting, no refresh. Ask anything and get clarity in seconds.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle class="icon-ring" cx="24" cy="24" r="20" fill="none" stroke="url(#iconGrad)" stroke-width="2"/>
+            <ellipse class="icon-pulse" cx="24" cy="24" rx="10" ry="20"/>
+            <path class="icon-pulse" d="M4 24h40"/>
+          </svg>
+        </div>
+        <h3>Global Context</h3>
+        <p>Your AI brain adapts to any domain, language, or workflow — shaped entirely by the instructions you write.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle class="icon-ring" cx="24" cy="24" r="20" fill="none" stroke="url(#iconGrad)" stroke-width="2"/>
+            <rect class="icon-pulse" x="16" y="20" width="16" height="14" rx="2"/>
+            <path class="icon-pulse" d="M20 20v-4a4 4 0 018 0v4"/>
+          </svg>
+        </div>
+        <h3>Secure by Design</h3>
+        <p>Conversations stay on your device. Enterprise-grade encryption with zero data sold to third parties.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 4. STATS -->
+  <section class="stats" id="stats">
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-number" data-target="10" data-suffix="M+">0</div>
+        <div class="stat-label">Users</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number" data-target="150" data-suffix="+">0</div>
+        <div class="stat-label">Countries</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number" data-target="1" data-prefix="&lt; " data-suffix="s" data-decimal="false">0</div>
+        <div class="stat-label">Response Time</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CTA FOOTER -->
+  <section class="cta-band" id="waitlist">
+    <h2>Start for free. No credit card.</h2>
+    <form class="waitlist-form" id="waitlist-form">
+      <input type="email" placeholder="you@company.com" required aria-label="Email address" />
+      <button type="submit" class="btn-shimmer">Join Waitlist</button>
+    </form>
+    <p class="form-msg" id="form-msg" aria-live="polite"></p>
+    <footer class="site-footer">
+      <span class="footer-logo">EARTH AI</span>
+      <p>&copy; Earth AI 2026</p>
+    </footer>
+  </section>
+
+  <script>
+    /* ── Particle network (~60 lines) ── */
+    (function () {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      let nodes = [], W, H;
+
+      function resize() {
+        W = canvas.width = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+
+      function init() {
+        resize();
+        const count = Math.min(60, Math.floor(W * H / 12000));
+        nodes = Array.from({ length: count }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        nodes.forEach(n => {
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < 0 || n.x > W) n.vx *= -1;
+          if (n.y < 0 || n.y > H) n.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(122, 239, 255, 0.5)';
+          ctx.fill();
+        });
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(nodes[i].x, nodes[i].y);
+              ctx.lineTo(nodes[j].x, nodes[j].y);
+              ctx.strokeStyle = `rgba(75, 108, 247, ${0.3 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+        if (!reduced) requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => { resize(); init(); });
+      init();
+      if (!reduced) draw();
+    })();
+
+    /* ── Scroll animations ── */
+    (function () {
+      const cards = document.querySelectorAll('.feature-card');
+      const statsObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          e.target.querySelectorAll('.feature-card').forEach(c => c.classList.add('visible'));
+          statsObs.unobserve(e.target);
+        });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.features-grid').forEach(g => statsObs.observe(g));
+
+      const counters = document.querySelectorAll('.stat-number');
+      const countObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          const el = e.target;
+          const target = +el.dataset.target;
+          const prefix = el.dataset.prefix || '';
+          const suffix = el.dataset.suffix || '';
+          const dur = 1800, start = performance.now();
+          function tick(now) {
+            const p = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = prefix + Math.floor(eased * target) + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+            else el.textContent = prefix + target + suffix;
+          }
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
+          else el.textContent = prefix + target + suffix;
+          countObs.unobserve(el);
+        });
+      }, { threshold: 0.5 });
+      counters.forEach(c => countObs.observe(c));
+    })();
+
+    /* ── Waitlist form ── */
+    document.getElementById('waitlist-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.target;
+      const emailInput = form.querySelector('input[type=email]');
+      const btn = form.querySelector('button[type=submit]');
+      const msg = document.getElementById('form-msg');
+      const email = emailInput.value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Joining…';
+      msg.textContent = '';
+      msg.className = 'form-msg';
+
+      try {
+        const res = await fetch('/api/waitlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+
+        msg.textContent = data.message;
+        msg.className = 'form-msg success';
+        form.reset();
+      } catch (err) {
+        msg.textContent = err.message || 'Something went wrong. Please try again.';
+        msg.className = 'form-msg error';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Join Waitlist';
+      }
+    });
+  </script>
+
+  <div id="pwa-install-banner" class="pwa-install-banner hidden" role="dialog" aria-label="Install Earth AI">
+    <img src="/earth-ai-logo.png" alt="" width="40" height="40" />
+    <div class="pwa-install-text">
+      <strong>Install Earth AI</strong>
+      <span id="pwa-install-subtitle">Add to your home screen for quick access</span>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" class="pwa-install-btn" id="pwa-install-btn">Install</button>
+      <button type="button" class="pwa-dismiss-btn" id="pwa-dismiss-btn" aria-label="Dismiss">×</button>
+    </div>
+  </div>
+  <script type="module" src="/pwa-install.ts"></script>
+</body>
 </html>

@@ -1,5 +1,5 @@
 import React from 'react';
-import BrainIcon from './icons/BrainIcon';
+import EarthIcon from './icons/EarthIcon';
 
 const PanelToggleButton: React.FC = () => {
   return (
@@ -7,9 +7,7 @@ const PanelToggleButton: React.FC = () => {
       className="fixed top-4 left-4 z-40"
       aria-label="Open AI Settings and History"
     >
-      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-pink-500 via-purple-600 to-blue-500 flex items-center justify-center shadow-lg cursor-pointer transition-transform duration-200 hover:scale-110">
-        <BrainIcon />
-      </div>
+      <EarthIcon className="w-14 h-14 shadow-lg cursor-pointer transition-transform duration-200 hover:scale-110" />
     </div>
   );
 };

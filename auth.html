@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050A1A" />
+  <meta name="description" content="Sign in to Earth AI — your customizable AI brain." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Earth AI" />
+  <title>Sign In — Earth AI</title>
+  <link rel="icon" type="image/png" href="/earth-ai-logo.png" />
+  <link rel="apple-touch-icon" href="/earth-ai-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050A1A;
+      --grad-start: #4B6CF7;
+      --grad-mid: #9B5CF6;
+      --grad-end: #E056A0;
+      --accent: #7AEFFF;
+      --text: #FFFFFF;
+      --text-secondary: #8BA3C7;
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --gradient: linear-gradient(135deg, var(--grad-start), var(--grad-mid), var(--grad-end));
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1.25rem 3rem;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .auth-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      margin: auto 0;
+      flex-shrink: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 2rem;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--accent); }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .auth-header img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin-bottom: 1rem;
+    }
+
+    .auth-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+      padding: 0.25rem;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab.active {
+      background: var(--gradient);
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus {
+      border-color: rgba(122, 239, 255, 0.5);
+    }
+
+    .field input::placeholder { color: rgba(139, 163, 199, 0.6); }
+
+    .name-field { display: none; }
+    .name-field.show { display: block; }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.85rem;
+      min-height: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .success-msg {
+      color: var(--accent);
+      font-size: 0.85rem;
+      min-height: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .forgot-link {
+      display: inline-block;
+      margin-bottom: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .forgot-link:hover { color: var(--accent); }
+
+    .forgot-link.hidden { display: none; }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.875rem;
+      border: none;
+      border-radius: 999px;
+      background: var(--gradient);
+      background-size: 200% 200%;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-position 0.3s, transform 0.15s;
+      box-shadow: 0 4px 20px rgba(75, 108, 247, 0.3);
+    }
+
+    .submit-btn:hover { background-position: 100% 0; }
+    .submit-btn:active { transform: scale(0.98); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--glass-border);
+    }
+
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .google-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .google-btn:active { transform: scale(0.98); }
+
+    .google-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .google-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-height: 760px) {
+      body { padding-top: 1.25rem; padding-bottom: 2rem; }
+      .auth-header { margin-bottom: 1.25rem; }
+      .auth-header img { width: 56px; height: 56px; margin-bottom: 0.75rem; }
+      .auth-header h1 { font-size: 1.5rem; }
+      .auth-card { padding: 1.5rem; }
+      .tabs { margin-bottom: 1.25rem; }
+      .field { margin-bottom: 0.85rem; }
+      .divider { margin: 1rem 0; }
+      .back-link { margin-bottom: 1.25rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .submit-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <div class="auth-wrap">
+    <a href="/" class="back-link">← Back to home</a>
+
+    <div class="auth-header">
+      <img src="/earth-ai-logo.png" alt="Earth AI" width="72" height="72" />
+      <h1>Welcome to Earth AI</h1>
+      <p id="auth-subtitle">Sign in to access your AI brain</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" id="tab-signin" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="tab" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <button type="button" class="google-btn" id="google-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">or</div>
+
+      <form id="auth-form" novalidate>
+        <div class="field name-field" id="name-field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Jane Doe" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@company.com" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
+        </div>
+        <a href="#" class="forgot-link" id="forgot-link">Forgot password?</a>
+        <p class="error-msg" id="error-msg" aria-live="polite"></p>
+        <p class="success-msg" id="success-msg" aria-live="polite"></p>
+        <button type="submit" class="submit-btn" id="submit-btn">Sign In</button>
+      </form>
+    </div>
+
+    <p class="auth-footer">&copy; Earth AI 2026</p>
+  </div>
+
+  <div id="pwa-install-banner" class="pwa-install-banner hidden" role="dialog" aria-label="Install Earth AI">
+    <img src="/earth-ai-logo.png" alt="" width="40" height="40" />
+    <div class="pwa-install-text">
+      <strong>Install Earth AI</strong>
+      <span id="pwa-install-subtitle">Add to your home screen for quick access</span>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" class="pwa-install-btn" id="pwa-install-btn">Install</button>
+      <button type="button" class="pwa-dismiss-btn" id="pwa-dismiss-btn" aria-label="Dismiss">×</button>
+    </div>
+  </div>
+  <script type="module" src="/pwa-install.ts"></script>
+  <script type="module" src="/auth-main.ts"></script>
+</body>
+</html>

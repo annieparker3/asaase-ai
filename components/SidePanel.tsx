@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Conversation } from '../types';
+import { AuthUser, getAuthUser, logout, redirectToLanding } from '../utils/auth';
 import SaveIcon from './icons/SaveIcon';
 import ClearIcon from './icons/ClearIcon';
 import ThemeToggleButton from './ThemeToggleButton';
@@ -24,6 +25,11 @@ interface SidePanelProps {
 
 const SidePanel: React.FC<SidePanelProps> = ({ isVisible, initialInstruction, onSave, onClear, saveStatus, conversations, activeChatId, onNewChat, onSelectChat, onDeleteChat, theme, onToggleTheme }) => {
   const [instruction, setInstruction] = useState(initialInstruction);
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    getAuthUser().then(setUser);
+  }, []);
 
   useEffect(() => {
     setInstruction(initialInstruction);
@@ -157,8 +163,22 @@ const SidePanel: React.FC<SidePanelProps> = ({ isVisible, initialInstruction, on
         </div>
       </div>
       
-      <div className="flex-shrink-0 mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+      <div className="flex-shrink-0 mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
+        {user && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 truncate" title={user.email}>
+            Signed in as <span className="font-medium text-gray-700 dark:text-gray-300">{user.name}</span>
+          </p>
+        )}
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
+        <button
+          onClick={async () => {
+            await logout();
+            redirectToLanding();
+          }}
+          className="w-full text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors py-1"
+        >
+          Sign Out
+        </button>
       </div>
     </div>
   );

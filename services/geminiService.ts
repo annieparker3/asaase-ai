@@ -1,76 +1,80 @@
-
-import { GoogleGenAI, Chat, Content } from "@google/genai";
 import { Message, FileMessage } from '../types';
+import { getAuthHeaders } from '../utils/auth';
 
-const API_KEY = process.env.API_KEY;
-
-if (!API_KEY) {
-    throw new Error("API_KEY environment variable not set.");
+export interface StreamChatParams {
+  systemInstruction: string;
+  history: Message[];
+  message: string;
 }
 
-const ai = new GoogleGenAI({ apiKey: API_KEY });
-const model = 'gemini-2.5-flash-preview-04-17';
+async function* readNdjsonStream(response: Response): AsyncGenerator<{ text?: string; error?: string; done?: boolean }> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('No response stream available.');
 
-export function createChat(systemInstruction: string, history: Message[]): Chat {
-  const formattedHistory: Content[] = history.map(msg => {
-    const parts: any[] = [{ text: msg.content }];
-    
-    // Add file content if present
-    if (msg.files && msg.files.length > 0) {
-      msg.files.forEach(file => {
-        if (file.type.startsWith('image/')) {
-          parts.push({
-            inlineData: {
-              mimeType: file.type,
-              data: file.content.split(',')[1] // Remove data:image/...;base64, prefix
-            }
-          });
-        } else {
-          // For text files, add as text content
-          parts.push({
-            text: `\n[File: ${file.name}]\n${file.content}\n`
-          });
-        }
-      });
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() || '';
+
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      yield JSON.parse(line);
     }
-    
-    return {
-      role: msg.role,
-      parts
-    };
-  });
-  
-  const chat = ai.chats.create({
-    model: model,
-    config: {
-      systemInstruction: systemInstruction,
-    },
-    history: formattedHistory,
+  }
+
+  if (buffer.trim()) {
+    yield JSON.parse(buffer);
+  }
+}
+
+export async function* streamChat({ systemInstruction, history, message }: StreamChatParams): AsyncGenerator<string> {
+  const headers = await getAuthHeaders();
+
+  const response = await fetch('/api/chat', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ systemInstruction, history, message }),
   });
 
-  return chat;
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error || 'Failed to reach the AI service.');
+  }
+
+  for await (const chunk of readNdjsonStream(response)) {
+    if (chunk.error) throw new Error(chunk.error);
+    if (chunk.text) yield chunk.text;
+  }
 }
 
 export async function generateTitle(prompt: string, files?: FileMessage[]): Promise<string> {
-    let titlePrompt = `Generate a concise, 2-4 word title for a chat conversation that starts with this prompt: "${prompt}"`;
-    
-    if (files && files.length > 0) {
-        const fileNames = files.map(f => f.name).join(', ');
-        titlePrompt += ` and includes these files: ${fileNames}`;
+  try {
+    const headers = await getAuthHeaders();
+
+    const response = await fetch('/api/title', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        prompt,
+        fileNames: files?.map(f => f.name),
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      console.error('Title generation failed:', data.error);
+      return data.title || 'Untitled Chat';
     }
-    
-    titlePrompt += `. Do not use quotes or special characters in the title.`;
-    
-    try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-preview-04-17',
-            contents: titlePrompt,
-        });
-        // Sanitize the response to remove potential markdown or quotes
-        let title = (response.text ?? '').trim().replace(/["'*.]/g, '');
-        return title || "Untitled Chat";
-    } catch (error) {
-        console.error("Error generating title:", error);
-        return "Untitled Chat"; // Fallback title
-    }
+
+    return data.title || 'Untitled Chat';
+  } catch (error) {
+    console.error('Error generating title:', error);
+    return 'Untitled Chat';
+  }
 }
